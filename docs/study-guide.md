@@ -131,6 +131,21 @@ your-course/
   selected database, including all courses sharing it. The course marker,
   lesson files and existing archives stay in place.
 
+## Update Teacher
+
+If you installed from GitHub, refresh the marketplace and replace the cached
+copy of Teacher. Run these commands in a terminal and start a new Codex
+session afterward. Your course files stay in the study folder.
+
+```sh
+codex plugin marketplace upgrade codex-teacher
+codex plugin remove teacher@codex-teacher
+codex plugin add teacher@codex-teacher
+```
+
+For a ZIP install, [remove the old marketplace](#pause-or-remove), unpack
+the new release and repeat the [local install](../README.md#install).
+
 ## Pause or remove
 
 Say “Pause Teacher in this folder” or “Resume Teacher in this folder”. For

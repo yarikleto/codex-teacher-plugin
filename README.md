@@ -9,15 +9,13 @@
   <a href="https://github.com/yarikleto/codex-teacher-plugin/actions/workflows/tests.yml"><img src="https://github.com/yarikleto/codex-teacher-plugin/actions/workflows/tests.yml/badge.svg?branch=main" alt="Teacher checks"></a>
   <a href="https://github.com/yarikleto/codex-teacher-plugin/releases/latest"><img src="https://img.shields.io/github/v/release/yarikleto/codex-teacher-plugin?label=release&amp;color=2577AF" alt="Latest release"></a>
   <a href="#skills"><img src="https://img.shields.io/badge/skills-17-287B68" alt="17 Codex skills"></a>
-  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-AD6913" alt="MIT license"></a>
 </p>
 
 <p align="center">
   <a href="#install"><b>Install</b></a> &nbsp;·&nbsp;
-  <a href="https://yarikleto.github.io/codex-teacher-plugin/"><b>Try a lesson ↗</b></a> &nbsp;·&nbsp;
+  <a href="https://yarikleto.github.io/codex-teacher-plugin/"><b>Live&nbsp;demo&nbsp;↗</b></a> &nbsp;·&nbsp;
   <a href="#skills">Skills</a> &nbsp;·&nbsp;
-  <a href="./docs/study-guide.md">Study guide</a> &nbsp;·&nbsp;
-  <a href="./docs/development.md">Contribute</a>
+  <a href="./docs/study-guide.md">Study&nbsp;guide</a>
 </p>
 
 **Teacher for Codex** teaches in English, one question at a time. Start with a blank folder or ask about code in your project. Try a small exercise, ask for a hint, then come back tomorrow to review what you found tricky.
