@@ -18,6 +18,10 @@
   <a href="./docs/study-guide.md">Study&nbsp;guide</a>
 </p>
 
+<p align="center">
+  Also available for <a href="https://github.com/yarikleto/claude-teacher-plugin"><b>Claude Code ↗</b></a>
+</p>
+
 **Teacher for Codex** teaches in English, one question at a time. Start with a blank folder or ask about code in your project. Try a small exercise, ask for a hint, then come back tomorrow to review what you found tricky.
 
 ## Install
