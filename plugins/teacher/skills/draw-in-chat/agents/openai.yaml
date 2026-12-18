@@ -1,0 +1,4 @@
+interface:
+  display_name: "Draw in chat"
+  short_description: "Sketch a concept with text in chat"
+  default_prompt: "Use $teacher:draw-in-chat to sketch an HTTP request and response in chat."

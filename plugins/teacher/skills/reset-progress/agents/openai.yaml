@@ -1,0 +1,4 @@
+interface:
+  display_name: "Archive learning progress"
+  short_description: "Archive saved progress after a separate confirmation"
+  default_prompt: "Use $teacher:reset-progress to show what a reset would affect and wait for confirmation."

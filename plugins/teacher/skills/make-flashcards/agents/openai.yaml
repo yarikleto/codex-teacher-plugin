@@ -1,0 +1,4 @@
+interface:
+  display_name: "Make flashcards"
+  short_description: "Create study cards with Markdown and Anki exports"
+  default_prompt: "Use $teacher:make-flashcards to make a review deck from our last lesson and export it for Anki."

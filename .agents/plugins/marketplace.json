@@ -1,0 +1,20 @@
+{
+  "name": "codex-teacher",
+  "interface": {
+    "displayName": "Teacher for Codex"
+  },
+  "plugins": [
+    {
+      "name": "teacher",
+      "source": {
+        "source": "local",
+        "path": "./plugins/teacher"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Education"
+    }
+  ]
+}

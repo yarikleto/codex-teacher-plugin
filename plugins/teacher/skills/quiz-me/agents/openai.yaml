@@ -1,0 +1,4 @@
+interface:
+  display_name: "Quiz me"
+  short_description: "Quiz the learner one question at a time"
+  default_prompt: "Use $teacher:quiz-me to ask me three questions about the last lesson, one at a time."

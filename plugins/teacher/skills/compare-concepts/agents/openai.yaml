@@ -1,0 +1,4 @@
+interface:
+  display_name: "Compare concepts"
+  short_description: "Compare two ideas using examples and trade-offs"
+  default_prompt: "Use $teacher:compare-concepts to compare lists and tuples in Python."

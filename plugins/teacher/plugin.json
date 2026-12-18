@@ -1,0 +1,48 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "teacher",
+  "version": "1.0.0",
+  "description": "A personal tutor for Codex. Learn through examples, guided practice and spaced reviews, with progress saved in your learning folder.",
+  "author": {
+    "name": "Yaroslav",
+    "url": "https://github.com/yarikleto"
+  },
+  "homepage": "https://github.com/yarikleto/codex-teacher-plugin#readme",
+  "repository": "https://github.com/yarikleto/codex-teacher-plugin",
+  "license": "MIT",
+  "keywords": [
+    "education",
+    "tutor",
+    "study",
+    "teaching",
+    "flashcards",
+    "quiz",
+    "spaced-repetition"
+  ],
+  "extensions": {
+    "com.openai": {
+      "hooks": "./hooks/hooks.json",
+      "onboardingSkill": "./skills/start-learning/SKILL.md",
+      "interface": {
+        "displayName": "Teacher",
+        "shortDescription": "Learn a topic, practice it and pick up where you left off.",
+        "longDescription": "Study any subject in English with Codex. Get one hint at a time, test yourself, create diagrams and offline demos, and revisit what you found difficult. Progress is stored locally using Python 3.",
+        "developerName": "Yaroslav",
+        "websiteURL": "https://github.com/yarikleto/codex-teacher-plugin#readme",
+        "category": "Education",
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "defaultPrompt": [
+          "Teach me Python from scratch. Start with one small example.",
+          "Quiz me on what I learned last time.",
+          "Show me what is due for review."
+        ],
+        "brandColor": "#2577AF",
+        "composerIcon": "./assets/icon.png",
+        "logo": "./assets/icon.png"
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Editable diagram"
+  short_description: "Draw an editable Excalidraw teaching diagram"
+  default_prompt: "Use $teacher:draw-excalidraw to draw an editable diagram of how a web application works."

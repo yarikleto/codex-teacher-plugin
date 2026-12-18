@@ -1,0 +1,4 @@
+interface:
+  display_name: "Teach it back"
+  short_description: "Listen to a learner explain an idea and find gaps"
+  default_prompt: "Use $teacher:teach-back to check my explanation of how a hash table works."

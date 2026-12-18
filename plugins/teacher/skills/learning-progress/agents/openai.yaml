@@ -1,0 +1,4 @@
+interface:
+  display_name: "Learning progress"
+  short_description: "Show what is solid, weak or due for review"
+  default_prompt: "Use $teacher:learning-progress to show what I understand and what is due for review."

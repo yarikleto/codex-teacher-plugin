@@ -1,0 +1,4 @@
+interface:
+  display_name: "Start learning"
+  short_description: "Start, resume or pause a course"
+  default_prompt: "Use $teacher:start-learning to teach me Python from scratch with one small example."

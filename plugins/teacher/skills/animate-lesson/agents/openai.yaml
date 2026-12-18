@@ -1,0 +1,4 @@
+interface:
+  display_name: "Animate a lesson"
+  short_description: "Make an offline, step-by-step HTML lesson"
+  default_prompt: "Use $teacher:animate-lesson to show how binary search works step by step in an offline HTML file."

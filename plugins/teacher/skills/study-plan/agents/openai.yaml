@@ -1,0 +1,4 @@
+interface:
+  display_name: "Study plan"
+  short_description: "Build a course checklist with verified resources"
+  default_prompt: "Use $teacher:study-plan to plan a month of preparation for a Python interview."

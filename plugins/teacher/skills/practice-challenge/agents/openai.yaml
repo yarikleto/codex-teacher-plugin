@@ -1,0 +1,4 @@
+interface:
+  display_name: "Practice challenge"
+  short_description: "Give one short exercise and guide an attempt"
+  default_prompt: "Use $teacher:practice-challenge to give me one exercise on loops and let me try it first."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review cards"
+  short_description: "Run a short spaced recall session"
+  default_prompt: "Use $teacher:review-cards for a five-minute review of my due cards."

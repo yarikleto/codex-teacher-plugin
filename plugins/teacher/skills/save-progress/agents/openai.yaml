@@ -1,0 +1,4 @@
+interface:
+  display_name: "Save learning progress"
+  short_description: "Checkpoint a lesson on request"
+  default_prompt: "Use $teacher:save-progress to save the topics we covered today."

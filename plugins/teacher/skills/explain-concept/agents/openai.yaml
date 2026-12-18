@@ -1,0 +1,4 @@
+interface:
+  display_name: "Explain a concept"
+  short_description: "Explain an idea at the learner’s level"
+  default_prompt: "Use $teacher:explain-concept to explain recursion with an everyday example."

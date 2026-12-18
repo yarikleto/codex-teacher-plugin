@@ -1,0 +1,4 @@
+interface:
+  display_name: "End the lesson"
+  short_description: "Close a lesson with a recap and next step"
+  default_prompt: "Use $teacher:end-lesson to recap today's lesson and save where to pick up next time."

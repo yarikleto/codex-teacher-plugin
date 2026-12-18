@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interactive lesson</title>
+
+  <!--
+    One self-contained file: no libraries, no downloads, works offline.
+    Everything it runs is the plain CSS and JavaScript you can read below.
+  -->
+  <style>
+    /* ── Colors: dark (default) and light ─────────────────────── */
+    [data-theme="dark"] {
+      --node-a: #4ea8de;
+      --node-b: #4ecca3;
+      --node-c: #f0c040;
+      --data: #c084fc;
+      --accent: #e94560;
+      --success: #4ecca3;
+      --warning: #f0c040;
+      --error: #e94560;
+      --info: #4ea8de;
+      --surface: #1c1f2e;
+      --primary: #0f3460;
+      --text: #e8e8ed;
+      --text-muted: #b0b8c9;
+      --text-dim: #9da9bb;
+      --canvas-bg: #141722;
+      --page-bg: #111318;
+      --border: rgba(255, 255, 255, 0.1);
+    }
+    [data-theme="light"] {
+      --node-a: #2563eb;
+      --node-b: #137446;
+      --node-c: #d97706;
+      --data: #9333ea;
+      --accent: #dc2626;
+      --success: #137446;
+      --warning: #d97706;
+      --error: #dc2626;
+      --info: #2563eb;
+      --surface: #ffffff;
+      --primary: #1e40af;
+      --text: #1e293b;
+      --text-muted: #475569;
+      --text-dim: #56657a;
+      --canvas-bg: #f8fafc;
+      --page-bg: #f1f5f9;
+      --border: rgba(0, 0, 0, 0.12);
+    }
+
+    /* ── Page ──────────────────────────────────────────────────── */
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: clamp(12px, 3vw, 32px) 14px;
+      min-height: 100vh;
+      background: var(--page-bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    .lesson {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    header { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding-bottom: 4px; }
+    h1 { margin: 0 0 4px; font-size: clamp(1.35rem, 4vw, 2rem); letter-spacing: -0.03em; }
+    #lesson-subtitle { margin: 0; color: var(--text-muted); font-size: 1rem; }
+    .header-actions { display: flex; gap: 6px; flex-shrink: 0; }
+
+    button {
+      font: inherit;
+      font-size: 0.85rem;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text);
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) { border-color: var(--text-muted); }
+    button:disabled { opacity: 0.4; cursor: default; }
+    button:focus-visible { outline: 2px solid var(--info); outline-offset: 2px; }
+    button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    #play-button { background: var(--node-a); color: var(--page-bg); min-width: 100px; font-weight: 650; }
+    #play-button.active { background: var(--primary); color: #fff; }
+
+    .canvas-frame {
+      background: var(--canvas-bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+    }
+    canvas { display: block; width: 100%; height: auto; }
+
+    .progress-track { height: 3px; background: var(--border); border-radius: 2px; }
+    #progress-bar { height: 100%; width: 0; background: var(--node-a); border-radius: 2px; }
+
+    .step-dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 2px 0; }
+    .step-dot { width: 28px; height: 28px; font-size: 0.8rem; padding: 0; border-radius: 50%; color: var(--text-muted); }
+    .step-dot.completed { border-color: var(--success); color: var(--success); }
+    .step-dot.current { background: var(--node-a); color: var(--page-bg); font-weight: 700; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    #step-counter { color: var(--text-muted); font-size: 0.85rem; min-width: 96px; font-variant-numeric: tabular-nums; }
+    .speed { display: flex; align-items: center; gap: 4px; margin-left: auto; }
+    .speed-label { color: var(--text-dim); font-size: 0.75rem; }
+
+    #step-title { margin: 4px 0 0; min-height: 1.4em; font-size: 1.16rem; }
+    #step-explanation {
+      margin: 0;
+      min-height: 60px;
+      padding: 14px 16px;
+      line-height: 1.7;
+      color: var(--text-muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--node-a);
+      border-radius: 14px;
+    }
+    .keys, footer { margin: 0; text-align: center; font-size: 0.75rem; color: var(--text-dim); }
+    footer a { color: var(--info); }
+
+    @media (max-width: 760px) {
+      header { flex-direction: column; align-items: flex-start; }
+      .controls { padding: 10px 6px; gap: 6px; }
+      .controls button { padding: 7px; }
+      .speed { margin-left: 0; }
+      .keys { display: none; }
+    }
+    @media (max-width: 500px) {
+      .controls { display: grid; grid-template-columns: 1fr 1.2fr 1fr; gap: 8px; padding: 10px; }
+      .controls button { min-height: 38px; }
+      #play-button { min-width: 0; }
+      #step-counter { grid-column: 1 / 3; grid-row: 2; padding-left: 8px; }
+      .speed { grid-column: 1 / -1; justify-content: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="lesson">
+    <header>
+      <div>
+        <h1 id="lesson-title">Interactive lesson</h1>
+        <p id="lesson-subtitle"></p>
+      </div>
+      <div class="header-actions">
+        <button id="fullscreen-button" type="button">Fullscreen</button>
+        <button id="theme-button" type="button">Light mode</button>
+      </div>
+    </header>
+
+    <div class="canvas-frame" id="canvas-frame">
+      <canvas id="canvas" role="img"></canvas>
+    </div>
+
+    <div class="progress-track">
+      <div id="progress-bar" role="progressbar" aria-label="Lesson progress"
+           aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+    </div>
+
+    <div class="step-dots" id="step-dots"></div>
+
+    <div class="controls">
+      <button id="previous-button" type="button" title="Previous (left arrow)">◀ Prev</button>
+      <button id="play-button" type="button" title="Play or pause (space)">▶ Play</button>
+      <button id="next-button" type="button" title="Next (right arrow)">Next ▶</button>
+      <button id="reset-button" type="button" title="Start over (R)">↺ Reset</button>
+      <span id="step-counter"></span>
+      <span class="speed" role="group" aria-labelledby="speed-label">
+        <span class="speed-label" id="speed-label">Speed</span>
+        <button id="speed-slow" type="button">Slow</button>
+        <button id="speed-normal" type="button">Normal</button>
+        <button id="speed-fast" type="button">Fast</button>
+      </span>
+    </div>
+
+    <h2 id="step-title"></h2>
+    <p id="step-explanation" aria-live="polite">This lesson needs JavaScript to run.</p>
+
+    <p class="keys" id="shortcuts">← → step · Space play or pause · R start over · F fullscreen</p>
+    <footer><span id="sources"></span><span id="credit">Teacher for Codex</span></footer>
+  </main>
+
+  <script>
+    (() => {
+    'use strict';
+
+    /* ═══════════════════════════════════════════════
+       DRAWING LIBRARY
+       Helpers for Canvas 2D drawing. Every function
+       draws on the `ctx` it is given and takes its
+       colors from the CSS variables above.
+       ═══════════════════════════════════════════════ */
+
+    const colorCache = {};
+    function color(variableName) {
+      if (!colorCache[variableName]) {
+        colorCache[variableName] =
+          getComputedStyle(document.documentElement).getPropertyValue(variableName).trim();
+      }
+      return colorCache[variableName];
+    }
+
+    // ── Shapes ────────────────────────────────────
+
+    /** Rounded rectangle (filled, with an optional outline) */
+    function drawBox(ctx, x, y, w, h, opts = {}) {
+      const { fill = color('--surface'), stroke = null, lineWidth = 2, radius = 8, opacity = 1 } = opts;
+      ctx.save();
+      ctx.globalAlpha = opacity;
+      ctx.beginPath();
+      ctx.roundRect(x, y, w, h, radius);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+      ctx.restore();
+    }
+
+    /** Circle (filled, with an optional outline) */
+    function drawCircle(ctx, x, y, r, opts = {}) {
+      const { fill = color('--node-a'), stroke = null, lineWidth = 2, opacity = 1 } = opts;
+      ctx.save();
+      ctx.globalAlpha = opacity;
+      ctx.beginPath();
+      ctx.arc(x, y, r, 0, Math.PI * 2);
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+      ctx.restore();
+    }
+
+    /** Diamond centered at (cx, cy) */
+    function drawDiamond(ctx, cx, cy, w, h, opts = {}) {
+      const { fill = color('--warning'), stroke = null, lineWidth = 2, opacity = 1 } = opts;
+      ctx.save();
+      ctx.globalAlpha = opacity;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - h / 2);
+      ctx.lineTo(cx + w / 2, cy);
+      ctx.lineTo(cx, cy + h / 2);
+      ctx.lineTo(cx - w / 2, cy);
+      ctx.closePath();
+      if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+      if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lineWidth; ctx.stroke(); }
+      ctx.restore();
+    }
+
+    // ── Text ──────────────────────────────────────
+
+    /** Text with control over size, weight, color and alignment */
+    function drawText(ctx, text, x, y, opts = {}) {
+      const {
+        size = 14, weight = '400', fillColor = color('--text'),
+        align = 'center', baseline = 'middle', maxWidth, opacity = 1
+      } = opts;
+      ctx.save();
+      ctx.globalAlpha = opacity;
+      ctx.fillStyle = fillColor;
+      ctx.font = `${weight} ${size}px system-ui, sans-serif`;
+      ctx.textAlign = align;
+      ctx.textBaseline = baseline;
+      if (maxWidth) ctx.fillText(text, x, y, maxWidth);
+      else ctx.fillText(text, x, y);
+      ctx.restore();
+    }
+
+    /** A label inside a pill-shaped badge */
+    function drawPill(ctx, text, x, y, opts = {}) {
+      const { fill = color('--primary'), textColor = color('--text'), size = 12, px = 12, py = 4, opacity = 1 } = opts;
+      ctx.save();
+      ctx.font = `500 ${size}px system-ui, sans-serif`;
+      const textWidth = ctx.measureText(text).width;
+      const pillWidth = textWidth + px * 2;
+      const pillHeight = size + py * 2;
+      drawBox(ctx, x - pillWidth / 2, y - pillHeight / 2, pillWidth, pillHeight, { fill, radius: pillHeight / 2, opacity });
+      drawText(ctx, text, x, y, { size, weight: '500', fillColor: textColor, opacity });
+      ctx.restore();
+    }
+
+    // ── Lines and arrows ──────────────────────────
+
+    function drawArrowHead(ctx, x, y, angle, headSize) {
+      ctx.beginPath();
+      ctx.moveTo(x, y);
+      ctx.lineTo(x - headSize * Math.cos(angle - 0.4), y - headSize * Math.sin(angle - 0.4));
+      ctx.lineTo(x - headSize * Math.cos(angle + 0.4), y - headSize * Math.sin(angle + 0.4));
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    /** Straight arrow */
+    function drawArrow(ctx, x1, y1, x2, y2, opts = {}) {
+      const { strokeColor = color('--text-muted'), lineWidth = 2, headSize = 10, dash = null, opacity = 1 } = opts;
+      ctx.save();
+      ctx.globalAlpha = opacity;
+      ctx.strokeStyle = strokeColor;
+      ctx.fillStyle = strokeColor;
+      ctx.lineWidth = lineWidth;
+      if (dash) ctx.setLineDash(dash);
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      drawArrowHead(ctx, x2, y2, Math.atan2(y2 - y1, x2 - x1), headSize);
+      ctx.restore();
+    }
+
+    /** Dashed line without an arrowhead */
+    function drawDashedLine(ctx, x1, y1, x2, y2, opts = {}) {
+      const { strokeColor = color('--text-muted'), lineWidth = 1, dash = [6, 4], opacity = 1 } = opts;
+      ctx.save();
+      ctx.globalAlpha = opacity;
+      ctx.setLineDash(dash);
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = lineWidth;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.restore();
+    }
+
+    /** Solid line without an arrowhead */
+    function drawLine(ctx, x1, y1, x2, y2, opts = {}) {
+      const { strokeColor = color('--text-muted'), lineWidth = 2, opacity = 1 } = opts;
+      ctx.save();
+      ctx.globalAlpha = opacity;
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = lineWidth;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    /** Curved arrow through one control point */
+    function drawCurvedArrow(ctx, x1, y1, cpx, cpy, x2, y2, opts = {}) {
+      const { strokeColor = color('--text-muted'), lineWidth = 2, headSize = 10, opacity = 1 } = opts;
+      ctx.save();
+      ctx.globalAlpha = opacity;
+      ctx.strokeStyle = strokeColor;
+      ctx.fillStyle = strokeColor;
+      ctx.lineWidth = lineWidth;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.quadraticCurveTo(cpx, cpy, x2, y2);
+      ctx.stroke();
+      drawArrowHead(ctx, x2, y2, Math.atan2(y2 - cpy, x2 - cpx), headSize);
+      ctx.restore();
+    }
+
+    // ── Animation helpers ─────────────────────────
+
+    function lerp(a, b, t) { return a + (b - a) * t; }
+    function easeInOut(t) { return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t; }
+    function easeOut(t) { return 1 - (1 - t) * (1 - t); }
+    function easeIn(t) { return t * t; }
+    function clamp(value, min, max) { return Math.min(max, Math.max(min, value)); }
+
+    /** Map one part of a step's 0-1 progress onto its own 0-1 range */
+    function subProgress(progress, start, end) {
+      return clamp((progress - start) / (end - start), 0, 1);
+    }
+
+    /** A labeled packet travelling between two points */
+    function drawMovingPacket(ctx, x1, y1, x2, y2, progress, label, opts = {}) {
+      const { fill = color('--data'), textColor = '#fff', size = 13, width = 80, height = 28 } = opts;
+      const t = easeInOut(clamp(progress, 0, 1));
+      const x = lerp(x1, x2, t);
+      const y = lerp(y1, y2, t);
+      ctx.save();
+      ctx.shadowColor = fill;
+      ctx.shadowBlur = 12;
+      drawBox(ctx, x - width / 2, y - height / 2, width, height, { fill, radius: height / 2 });
+      ctx.restore();
+      drawText(ctx, label, x, y, { size, weight: '600', fillColor: textColor });
+    }
+
+    /** Run a drawing function with a glow around what it draws */
+    function withGlow(ctx, drawFunction, glowColor = color('--accent'), blur = 15) {
+      ctx.save();
+      ctx.shadowColor = glowColor;
+      ctx.shadowBlur = blur;
+      drawFunction();
+      ctx.restore();
+    }
+
+    /** A value that swings between 0 and 1, for pulsing highlights */
+    function pulse(time, speed = 2) {
+      return 0.5 + 0.5 * Math.sin(time * speed * Math.PI);
+    }
+
+    // The lesson content below uses these by name.
+    Object.assign(window, {
+      color, drawBox, drawCircle, drawDiamond, drawText, drawPill,
+      drawArrow, drawDashedLine, drawLine, drawCurvedArrow,
+      lerp, easeInOut, easeOut, easeIn, clamp, subProgress,
+      drawMovingPacket, withGlow, pulse
+    });
+
+
+    /* ═══════════════════════════════════════════════
+       LESSON CONTENT — THE ONLY PART TO REPLACE
+
+       LESSON  title, subtitle and source links.
+       STEPS   one entry per step:
+         title, explain              plain text
+         draw(ctx, progress, W, H, stepIndex)
+                                     required; progress runs 0 → 1
+         drawResult(ctx, W, H, stepIndex)
+                                     optional; what stays on screen
+                                     once the step is over. Without
+                                     it, draw(ctx, 1, ...) is used.
+       drawBackground(ctx, W, H)     optional; behind every frame
+       drawOverlay(ctx, W, H, step, progress)
+                                     optional; on top of every frame
+
+       Use positions relative to the canvas: W * 0.25, H * 0.1.
+       ═══════════════════════════════════════════════ */
+
+    // __CONTENT_START__
+
+    const LESSON = {
+      aspect: 0.38,
+      holdSeconds: 5,
+      title: "Binary search",
+      subtitle: "Find 31 in a sorted list with just three comparisons.",
+      sources: []
+    };
+
+    const values = [3, 7, 12, 18, 24, 31, 36, 42, 58];
+    const trace = [
+      {
+        title: "Start with a sorted list",
+        explain: "The numbers increase from left to right. Which number would you check first if you wanted to rule out half the list in one go?",
+        left: 0, right: 8, label: "9 candidates"
+      },
+      {
+        title: "Check the middle number",
+        explain: "The middle number is 24. We want 31. Every number to the left is even smaller than 24, so we can skip that whole side.",
+        left: 0, right: 8, middle: 4, label: "24 < 31"
+      },
+      {
+        title: "Keep the right side",
+        explain: "Drop 24 and everything to its left. Four numbers remain. When there are two middle numbers, we’ll use the one on the left.",
+        left: 5, right: 8, label: "4 candidates"
+      },
+      {
+        title: "Check the new middle",
+        explain: "This time the middle number is 36. It’s too big. Which other numbers can you rule out along with it?",
+        left: 5, right: 8, middle: 6, label: "36 > 31"
+      },
+      {
+        title: "Find the match",
+        explain: "One number remains. We check it and find 31 on our third comparison. That last check matters. If we had been looking for 30, it would tell us the number was missing.",
+        left: 5, right: 5, middle: 5, label: "31 = 31", found: true
+      }
+    ];
+
+    const STEPS = trace.map((item, step) => ({
+      title: item.title,
+      explain: item.explain,
+      draw(ctx, progress, W, H) {
+        const previous = trace[Math.max(0, step - 1)];
+        const t = easeInOut(progress);
+        const cell = W / 10.2;
+        const center = index => W / 2 + (index - 4) * cell;
+        const wide = cell * 0.88;
+        const tall = Math.min(cell * 1.15, H * 0.31);
+        const font = clamp(cell * 0.31, 14, 32);
+        const y = H * 0.49;
+        const focus = color(item.found ? '--success' : '--node-a');
+        const caption = clamp(W * 0.019, 12, 18);
+
+        drawText(ctx, 'TARGET  31', W * 0.06, H * 0.13,
+          { size: caption, weight: '700', fillColor: color('--text-muted'), align: 'left' });
+        drawPill(ctx, item.label, W * 0.81, H * 0.13,
+          { fill: color('--surface'), textColor: focus, size: caption, py: 7 });
+
+        values.forEach((value, i) => {
+          const active = i >= item.left && i <= item.right;
+          const wasActive = i >= previous.left && i <= previous.right;
+          const opacity = active ? 1 : wasActive ? lerp(1, 0.18, t) : 0.18;
+          const selected = item.middle === i;
+          const x = center(i);
+          const lift = selected ? t * tall * 0.12 : 0;
+          drawBox(ctx, x - wide / 2, y - tall / 2 - lift, wide, tall, {
+            fill: color('--surface'), stroke: selected ? focus : color('--border'),
+            opacity, lineWidth: selected ? 3 : 1, radius: Math.min(wide * 0.17, 12)
+          });
+          drawText(ctx, String(value), x, y - lift, {
+            size: font, weight: selected ? '750' : '550',
+            fillColor: selected ? focus : color('--text'), opacity
+          });
+          if (selected) {
+            drawArrow(ctx, x, H * 0.75, x, y + tall / 2 - lift + 5,
+              { strokeColor: focus, headSize: 8, lineWidth: 2 });
+          }
+        });
+
+        const left = lerp(center(previous.left), center(item.left), t) - wide / 2;
+        const right = lerp(center(previous.right), center(item.right), t) + wide / 2;
+        drawLine(ctx, left, H * 0.82, right, H * 0.82, { strokeColor: focus, lineWidth: 3 });
+        for (const x of [left, right]) {
+          drawLine(ctx, x, H * 0.82, x, H * 0.78, { strokeColor: focus, lineWidth: 3 });
+        }
+        drawText(ctx, item.found ? 'Found' : 'Search range', clamp((left + right) / 2, 64, W - 64),
+          H * 0.91, { size: caption, weight: '550', fillColor: focus });
+      },
+      drawResult() {} // Every frame above shows the entire current range.
+    }));
+
+    // __CONTENT_END__
+
+    if (typeof drawBackground === 'function') window.drawBackground = drawBackground;
+    if (typeof drawOverlay === 'function') window.drawOverlay = drawOverlay;
+
+
+    /* ═══════════════════════════════════════════════
+       PLAYER — NO NEED TO CHANGE
+       Wires the buttons and keys above to the steps,
+       runs the animation, and remembers the last step.
+       ═══════════════════════════════════════════════ */
+
+    const SECONDS_BETWEEN_STEPS = LESSON.holdSeconds ?? 2.5;
+    const storageKey = 'codex-teacher:demo:' + window.location.pathname;
+
+    function readSavedStep() {
+      try {
+        const saved = Number(localStorage.getItem(storageKey));
+        return Number.isInteger(saved) && saved >= 0 && saved < STEPS.length ? saved : 0;
+      } catch { return 0; }
+    }
+    function saveStep(step) {
+      try { localStorage.setItem(storageKey, String(step)); } catch { /* Storage can be unavailable for local files. */ }
+    }
+
+    const element = (id) => document.getElementById(id);
+    const canvas = element('canvas');
+    const speedButtons = { 2: element('speed-slow'), 1: element('speed-normal'), 0.4: element('speed-fast') };
+
+    const savedStep = readSavedStep();
+    const state = {
+      step: savedStep,
+      progress: savedStep > 0 ? 1 : 0,  // Show the result of a restored step.
+      mode: 'idle',          // 'idle', 'step' (finish this step, then stop) or 'play'
+      secondsPerStep: 1,
+      pause: 0,              // time waited between steps while playing
+      lastTimestamp: null,
+      width: 0,
+      height: 0,
+    };
+
+    function sizeCanvas() {
+      const scale = window.devicePixelRatio || 1;
+      state.width = element('canvas-frame').getBoundingClientRect().width;
+      state.height = Math.max(210, state.width * (LESSON.aspect ?? 0.56));
+      canvas.width = state.width * scale;
+      canvas.height = state.height * scale;
+      canvas.style.height = state.height + 'px';
+      canvas.getContext('2d').setTransform(scale, 0, 0, scale, 0, 0);
+    }
+
+    function drawFrame() {
+      const ctx = canvas.getContext('2d');
+      const { width, height, step, progress } = state;
+      ctx.fillStyle = color('--canvas-bg');
+      ctx.fillRect(0, 0, width, height);
+
+      if (typeof window.drawBackground === 'function') window.drawBackground(ctx, width, height);
+      // Earlier steps show what they left behind; the current one animates.
+      for (let index = 0; index < step; index++) {
+        if (STEPS[index].drawResult) STEPS[index].drawResult(ctx, width, height, index);
+        else STEPS[index].draw(ctx, 1, width, height, index);
+      }
+      if (STEPS[step]) STEPS[step].draw(ctx, progress, width, height, step);
+      if (typeof window.drawOverlay === 'function') window.drawOverlay(ctx, width, height, step, progress);
+
+      const percent = STEPS.length ? ((step + progress) / STEPS.length) * 100 : 0;
+      element('progress-bar').style.width = percent + '%';
+      element('progress-bar').setAttribute('aria-valuenow', String(Math.round(percent)));
+    }
+
+    function updateInterface() {
+      const current = STEPS[state.step] || {};
+      const playing = state.mode === 'play';
+      element('step-title').textContent = current.title || '';
+      element('step-explanation').textContent = current.explain || '';
+      element('step-counter').textContent = `Step ${state.step + 1} of ${STEPS.length}`;
+      canvas.setAttribute('aria-label', `${current.title || ''}: ${current.explain || ''}`);
+
+      element('previous-button').disabled = state.step === 0;
+      element('next-button').disabled = state.step === STEPS.length - 1;
+      element('play-button').textContent = playing ? '❚❚ Pause' : '▶ Play';
+      element('play-button').setAttribute('aria-pressed', String(playing));
+      element('play-button').classList.toggle('active', playing);
+
+      stepDots.forEach((dot, index) => {
+        dot.classList.toggle('completed', index < state.step);
+        dot.classList.toggle('current', index === state.step);
+        dot.setAttribute('aria-current', index === state.step ? 'step' : 'false');
+      });
+      for (const [seconds, button] of Object.entries(speedButtons)) {
+        const selected = Number(seconds) === state.secondsPerStep;
+        button.classList.toggle('active', selected);
+        button.setAttribute('aria-pressed', String(selected));
+      }
+    }
+
+    function showStep(step, progress) {
+      state.step = clamp(step, 0, STEPS.length - 1);
+      state.progress = progress;
+      state.pause = 0;
+      saveStep(state.step);
+      updateInterface();
+      drawFrame();
+    }
+
+    function run(mode) {
+      const wasIdle = state.mode === 'idle';
+      state.mode = mode;
+      updateInterface();
+      if (wasIdle && mode !== 'idle') {
+        state.lastTimestamp = null;
+        requestTick();
+      }
+    }
+
+    let frameQueued = false;
+    function requestTick() {
+      if (frameQueued) return;
+      frameQueued = true;
+      requestAnimationFrame(tick);
+    }
+    function tick(timestamp) {
+      frameQueued = false;
+      if (state.mode === 'idle') return;
+      const elapsed = state.lastTimestamp === null ? 0 : clamp((timestamp - state.lastTimestamp) / 1000, 0, 0.1);
+      state.lastTimestamp = timestamp;
+
+      if (state.progress < 1) {
+        state.progress = Math.min(1, state.progress + elapsed / state.secondsPerStep);
+      } else if (state.mode === 'step') {
+        state.mode = 'idle';
+      } else {
+        state.pause += elapsed / state.secondsPerStep;
+        if (state.pause >= SECONDS_BETWEEN_STEPS) {
+          if (state.step < STEPS.length - 1) showStep(state.step + 1, 0);
+          else state.mode = 'idle';
+        }
+      }
+
+      drawFrame();
+      if (state.mode === 'idle') updateInterface();
+      else requestTick();
+    }
+
+    // Moving forward plays the new step once; moving back shows the earlier step finished.
+    function goNext() {
+      if (state.step >= STEPS.length - 1) return;
+      showStep(state.step + 1, 0);
+      run(state.mode === 'play' ? 'play' : 'step');
+    }
+    function goPrevious() {
+      if (state.step === 0) return;
+      run('idle');
+      showStep(state.step - 1, 1);
+    }
+    function goToStep(step) {
+      run('idle');
+      showStep(step, step > state.step ? 0 : 1);
+      if (state.progress === 0) run('step');
+    }
+    function togglePlay() {
+      if (state.mode === 'play') { run('idle'); return; }
+      const atTheEnd = state.step === STEPS.length - 1 && state.progress >= 1;
+      if (atTheEnd) showStep(0, 0);
+      run('play');
+    }
+    function startOver() {
+      run('idle');
+      showStep(0, 0);
+    }
+    function setSpeed(secondsPerStep) {
+      state.secondsPerStep = secondsPerStep;
+      updateInterface();
+    }
+
+    function setTheme(dark) {
+      document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+      element('theme-button').textContent = dark ? 'Light mode' : 'Dark mode';
+      // The canvas reads its colors from CSS, so forget the old ones.
+      Object.keys(colorCache).forEach((name) => delete colorCache[name]);
+      drawFrame();
+    }
+    function toggleTheme() {
+      setTheme(document.documentElement.getAttribute('data-theme') !== 'dark');
+    }
+    function toggleFullscreen() {
+      if (!document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else if (document.exitFullscreen) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    function onKeyDown(event) {
+      if (event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+      const target = event.target;
+      // Typing in a field is never a shortcut.
+      if (target?.isContentEditable || target?.closest?.('input, textarea, select')) return;
+      // Space on a focused button or link already activates it; do not act twice.
+      // Arrows, R and F keep working there, so the keys still respond after a click.
+      const onControl = Boolean(target?.closest?.('button, a'));
+      const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
+      const actions = { ArrowRight: goNext, ArrowLeft: goPrevious, r: startOver, f: toggleFullscreen };
+      if (key === ' ' && !onControl) actions[' '] = togglePlay;
+      if (!Object.prototype.hasOwnProperty.call(actions, key)) return;
+      actions[key]();
+      event.preventDefault();
+    }
+
+    // ── Fill in the page from LESSON and STEPS ────
+
+    document.title = LESSON.title;
+    element('lesson-title').textContent = LESSON.title;
+    element('lesson-subtitle').textContent = LESSON.subtitle || '';
+
+    // Only real web links become links, and every label is inserted as text.
+    for (const source of LESSON.sources || []) {
+      if (!/^https?:\/\//i.test(source.url || '')) continue;
+      const link = document.createElement('a');
+      link.href = source.url;
+      link.textContent = source.label || source.url;
+      link.rel = 'noopener noreferrer';
+      element('sources').append('Source ', link, ' · ');
+    }
+
+    const stepDots = STEPS.map((step, index) => {
+      const dot = document.createElement('button');
+      dot.type = 'button';
+      dot.className = 'step-dot';
+      dot.textContent = String(index + 1);
+      dot.title = `Step ${index + 1}. ${step.title || ''}`;
+      dot.setAttribute('aria-label', dot.title);
+      dot.addEventListener('click', () => goToStep(index));
+      element('step-dots').append(dot);
+      return dot;
+    });
+
+    element('previous-button').addEventListener('click', goPrevious);
+    element('next-button').addEventListener('click', goNext);
+    element('play-button').addEventListener('click', togglePlay);
+    element('reset-button').addEventListener('click', startOver);
+    element('theme-button').addEventListener('click', toggleTheme);
+    element('fullscreen-button').addEventListener('click', toggleFullscreen);
+    for (const [seconds, button] of Object.entries(speedButtons)) {
+      button.addEventListener('click', () => setSpeed(Number(seconds)));
+    }
+    if (!document.documentElement.requestFullscreen) element('fullscreen-button').hidden = true;
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('fullscreenchange', () => {
+      element('fullscreen-button').textContent = document.fullscreenElement
+        ? 'Exit fullscreen' : 'Fullscreen';
+    });
+    window.addEventListener('resize', () => { sizeCanvas(); drawFrame(); });
+
+    sizeCanvas();
+    setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches);
+    updateInterface();
+    })();
+  </script>
+</body>
+</html>

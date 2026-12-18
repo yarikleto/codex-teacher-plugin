@@ -1,0 +1,4 @@
+interface:
+  display_name: "Learning roadmap"
+  short_description: "Map prerequisites, current knowledge and milestones"
+  default_prompt: "Use $teacher:learning-roadmap to show my course and mark my current position."

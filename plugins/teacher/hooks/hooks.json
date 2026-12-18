@@ -1,0 +1,16 @@
+{
+  "description": "Read a brief review count in enabled Teacher folders.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 -I -B \"${PLUGIN_ROOT}/scripts/teacher.py\" session-start",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
